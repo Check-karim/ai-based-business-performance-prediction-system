@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - BizPredict AI{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+    <div class="dashboard-header">
+      <div class="dashboard-header-row">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p>System overview and user management</p>
+        </div>
+        <div class="report-actions">
+          <a href="{{ url_for('download_report_excel') }}" class="btn btn-outline btn-sm">Download Excel</a>
+          <a href="{{ url_for('download_report_pdf') }}" class="btn btn-primary btn-sm">Download PDF</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">Total Users</div>
+        <div class="value">{{ stats.total_users }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Metrics Submitted</div>
+        <div class="value">{{ stats.total_metrics }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Predictions Made</div>
+        <div class="value">{{ stats.total_predictions }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Avg Performance</div>
+        <div class="value">{{ "%.1f"|format(stats.avg_performance) }}</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="panel">
+        <h3>Registered Users</h3>
+        {% if users %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Metrics</th>
+                <th>Predictions</th>
+                <th>Joined</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in users %}
+              <tr>
+                <td>{{ user.name }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.metrics_count }}</td>
+                <td>{{ user.predictions_count }}</td>
+                <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '—' }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display:inline;" onsubmit="return confirm('Delete this user?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">No registered users yet.</div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h3>Recent Predictions</h3>
+        {% if recent_predictions %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Revenue</th>
+                <th>Profit</th>
+                <th>Score</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in recent_predictions %}
+              <tr>
+                <td>{{ p.username }}</td>
+                <td>${{ "{:,.0f}".format(p.predicted_revenue) }}</td>
+                <td>${{ "{:,.0f}".format(p.predicted_profit) }}</td>
+                <td>
+                  <span class="score-badge {% if p.performance_score >= 70 %}score-high{% elif p.performance_score >= 40 %}score-mid{% else %}score-low{% endif %}">
+                    {{ p.performance_score }}
+                  </span>
+                </td>
+                <td>{{ p.created_at.strftime('%Y-%m-%d') if p.created_at else '—' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">No predictions yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

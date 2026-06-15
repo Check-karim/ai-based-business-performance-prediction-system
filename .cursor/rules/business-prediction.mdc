@@ -1,0 +1,53 @@
+---
+description: BizPredict AI project conventions and development guidelines
+alwaysApply: true
+---
+
+# BizPredict AI — Project Rules
+
+## Stack
+
+- **Backend**: Python 3.10+, Flask, PyMySQL
+- **Database**: MySQL (`business_prediction_db`)
+- **ML**: scikit-learn in `models/predictor.py`
+- **Frontend**: Jinja2 templates, custom CSS in `static/css/style.css`
+
+## Architecture
+
+- `app.py` — routes, auth, session management
+- `utils/db.py` — all database queries (use `fetch_one`, `fetch_all`, `execute`)
+- `models/predictor.py` — AI prediction logic only; no Flask imports
+- `config.py` — env-based config via python-dotenv
+
+## Conventions
+
+- Use parameterized SQL queries; never concatenate user input
+- Hash passwords with `werkzeug.security.generate_password_hash`
+- Protect routes with `@login_required(role="admin")` or `@login_required(role="user")`
+- Validate registration: `name` = letters/spaces only; `username` = no spaces, must start with letter
+- Use `utils/validators.py` for server-side validation; mirror rules in HTML `pattern` + `main.js`
+- Flash messages for user feedback: `flash(message, "success|danger|warning|info")`
+- Extend `base.html` for all new pages
+
+## Database
+
+- Schema lives in `database.sql` — update it when adding tables/columns
+- Tables: `users`, `business_metrics`, `predictions`
+- Admin seed: username `admin`, password `admin`
+
+## UI
+
+- Dark theme with indigo accent (`--accent: #6366f1`)
+- Use existing CSS classes: `.btn`, `.panel`, `.stat-card`, `.form-group`
+- Keep templates responsive; use `.form-row` for two-column forms
+
+## Adding Features
+
+```python
+# New protected route example
+@app.route("/new-page")
+@login_required(role="user")
+def new_page():
+    data = db.fetch_all("SELECT ... WHERE user_id = %s", (session["user_id"],))
+    return render_template("new_page.html", data=data)
+```

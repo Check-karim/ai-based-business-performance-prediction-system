@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Home - BizPredict AI{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <span class="hero-badge">Powered by Machine Learning</span>
+    <h1>Predict Your Business Performance with AI</h1>
+    <p>
+      Make data-driven decisions with intelligent forecasts for revenue, profit,
+      and overall business health. Upload your metrics and get instant insights.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started Free</a>
+      <a href="{{ url_for('about') }}" class="btn btn-outline">Learn More</a>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <h2 class="section-title">Why Choose BizPredict AI?</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI-Powered Predictions</h3>
+        <p>Gradient boosting models analyze your business metrics to forecast revenue and profit with confidence scores.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <h3>Performance Scoring</h3>
+        <p>Get a clear 0–100 performance score that summarizes your business trajectory at a glance.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Secure & Private</h3>
+        <p>Your data is stored securely in MySQL with role-based access control for admins and users.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Results</h3>
+        <p>Enter your metrics and receive predictions in seconds — no complex setup required.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

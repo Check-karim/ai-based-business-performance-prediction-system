@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - BizPredict AI{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+    <div class="dashboard-header">
+      <h1>Your Dashboard</h1>
+      <p>Submit business metrics and get AI-powered performance predictions</p>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="panel">
+        <h3>New Prediction</h3>
+        <form method="POST" action="{{ url_for('predict') }}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="revenue">Revenue ($)</label>
+              <input type="number" id="revenue" name="revenue" step="0.01" min="1" placeholder="150000" required>
+            </div>
+            <div class="form-group">
+              <label for="expenses">Expenses ($)</label>
+              <input type="number" id="expenses" name="expenses" step="0.01" min="1" placeholder="95000" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="employees">Employees</label>
+              <input type="number" id="employees" name="employees" min="1" placeholder="25" required>
+            </div>
+            <div class="form-group">
+              <label for="marketing_spend">Marketing Spend ($)</label>
+              <input type="number" id="marketing_spend" name="marketing_spend" step="0.01" min="1" placeholder="12000" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="customer_count">Customer Count</label>
+              <input type="number" id="customer_count" name="customer_count" min="1" placeholder="500" required>
+            </div>
+            <div class="form-group">
+              <label for="month">Month</label>
+              <select id="month" name="month" required>
+                <option value="">Select month</option>
+                {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+                <option value="{{ m }}">{{ m }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="year">Year</label>
+            <input type="number" id="year" name="year" min="2020" max="2030" value="2026" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Generate Prediction</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Prediction History</h3>
+        {% if predictions %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Revenue</th>
+                <th>Pred. Revenue</th>
+                <th>Pred. Profit</th>
+                <th>Score</th>
+                <th>Confidence</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in predictions %}
+              <tr>
+                <td>${{ "{:,.0f}".format(p.revenue) }}</td>
+                <td>${{ "{:,.0f}".format(p.predicted_revenue) }}</td>
+                <td>${{ "{:,.0f}".format(p.predicted_profit) }}</td>
+                <td>
+                  <span class="score-badge {% if p.performance_score >= 70 %}score-high{% elif p.performance_score >= 40 %}score-mid{% else %}score-low{% endif %}">
+                    {{ p.performance_score }}
+                  </span>
+                </td>
+                <td>{{ p.confidence_score }}%</td>
+                <td>{{ p.created_at.strftime('%Y-%m-%d') if p.created_at else '—' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">No predictions yet. Submit your first metrics above!</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if metrics %}
+    <div class="panel" style="margin-top: 24px;">
+      <h3>Submitted Metrics</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Revenue</th>
+              <th>Expenses</th>
+              <th>Employees</th>
+              <th>Marketing</th>
+              <th>Customers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in metrics %}
+            <tr>
+              <td>{{ m.month }} {{ m.year }}</td>
+              <td>${{ "{:,.0f}".format(m.revenue) }}</td>
+              <td>${{ "{:,.0f}".format(m.expenses) }}</td>
+              <td>{{ m.employees }}</td>
+              <td>${{ "{:,.0f}".format(m.marketing_spend) }}</td>
+              <td>{{ m.customer_count }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

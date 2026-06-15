@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}About Us - BizPredict AI{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+  <div class="container">
+    <h1>About BizPredict AI</h1>
+    <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+      Empowering businesses with intelligent performance forecasting
+    </p>
+  </div>
+</section>
+
+<div class="about-content">
+  <h2>Our Mission</h2>
+  <p>
+    BizPredict AI was built to help small and medium businesses make smarter decisions
+    by leveraging machine learning. We believe every business deserves access to
+    enterprise-grade predictive analytics without the complexity or cost.
+  </p>
+
+  <h2>How It Works</h2>
+  <p>Our platform uses a gradient boosting regression model trained on business performance patterns. When you submit your metrics, the system:</p>
+  <ul>
+    <li>Analyzes revenue, expenses, workforce, marketing spend, and customer base</li>
+    <li>Calculates derived features like profit margin and revenue per employee</li>
+    <li>Generates forecasts for next-period revenue and profit</li>
+    <li>Produces a performance score and confidence rating</li>
+  </ul>
+
+  <h2>Technology Stack</h2>
+  <p>
+    Built with Python (Flask), MySQL, and scikit-learn. The frontend features a modern,
+    responsive design optimized for clarity and ease of use.
+  </p>
+
+  <h2>Get Started</h2>
+  <p>
+    <a href="{{ url_for('register') }}">Create a free account</a> to start predicting
+    your business performance today. Administrators can log in with predefined credentials
+    to manage users and monitor system-wide analytics.
+  </p>
+</div>
+{% endblock %}

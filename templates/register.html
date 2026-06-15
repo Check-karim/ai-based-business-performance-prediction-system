@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Register - BizPredict AI{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <h2>Create Account</h2>
+    <p class="subtitle">Start predicting your business performance</p>
+    <form method="POST" action="{{ url_for('register') }}" id="register-form" novalidate>
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="John Smith" required
+               pattern="^[A-Za-z]+(?: [A-Za-z]+)*$"
+               title="Letters and spaces only">
+        <span class="field-hint">Letters and spaces only</span>
+      </div>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="johnsmith" required
+               pattern="^[a-zA-Z][a-zA-Z0-9_]*$"
+               title="Must start with a letter; no spaces">
+        <span class="field-hint">No spaces; cannot start with a number</span>
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@company.com" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Min. 6 characters" required minlength="6">
+      </div>
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+    </form>
+    <p class="auth-footer">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
