@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Home - BizPredict AI{% endblock %}
+{% block title %}Home - BizPredict AI for RISA{% endblock %}
 
 {% block content %}
 <section class="hero">
   <div class="container">
-    <span class="hero-badge">Powered by Machine Learning</span>
-    <h1>Predict Your Business Performance with AI</h1>
+    <span class="hero-badge">Rwanda Information Society Authority</span>
+    <h1>Predict Digital Service Performance with AI</h1>
     <p>
-      Make data-driven decisions with intelligent forecasts for revenue, profit,
-      and overall business health. Upload your metrics and get instant insights.
+      BizPredict AI helps RISA teams forecast usage of platforms like Irembo and
+      e-government services, analyze staff productivity, and plan for system demand —
+      so citizens get faster, more reliable digital public services.
     </p>
     <div class="hero-actions">
-      <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started Free</a>
+      <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
       <a href="{{ url_for('about') }}" class="btn btn-outline">Learn More</a>
     </div>
   </div>
@@ -19,27 +20,181 @@
 
 <section class="features">
   <div class="container">
-    <h2 class="section-title">Why Choose BizPredict AI?</h2>
+    <h2 class="section-title">RISA Strategic Focus</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h3>Digital Service Usage</h3>
+        <p>Predict demand on Irembo and e-government platforms to align resources with citizen needs.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👥</div>
+        <h3>Staff Productivity</h3>
+        <p>Analyze workforce and operational inputs to understand team performance across reporting periods.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚠️</div>
+        <h3>Demand & Downtime Risk</h3>
+        <p>Forecast system load and performance scores to anticipate capacity or downtime risks early.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Service Delivery Efficiency</h3>
+        <p>Turn metrics into actionable forecasts that improve planning and public service outcomes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="use-cases">
+  <div class="container">
+    <h2 class="section-title">Role-Based Use Cases</h2>
+    <div class="use-cases-grid">
+      <div class="use-case-column">
+        <span class="role-badge role-user">RISA Staff</span>
+        <div class="feature-card">
+          <div class="feature-icon">📝</div>
+          <h3>Input</h3>
+          <p>Record operational data for digital service units — Irembo desks, e-government portals, and shared ICT operations.</p>
+          <ul class="capability-list">
+            <li>Register and log in with a secure staff account</li>
+            <li>Submit monthly or yearly reporting periods</li>
+            <li>Enter service volume, operating costs, and workforce headcount</li>
+            <li>Log digital outreach spend and citizen transactions served</li>
+            <li>Generate instant AI predictions from submitted metrics</li>
+          </ul>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>View</h3>
+          <p>See how your unit is performing and what the model expects for the next period.</p>
+          <ul class="capability-list">
+            <li>Review forecasted service revenue and operational profit</li>
+            <li>Check performance score (0–100) and AI confidence level</li>
+            <li>Read instant feedback after each prediction run</li>
+            <li>Compare predicted vs. submitted figures side by side</li>
+            <li>Assess productivity signals such as revenue per employee</li>
+          </ul>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h3>Track</h3>
+          <p>Monitor your team's digital service delivery over time and spot changes early.</p>
+          <ul class="capability-list">
+            <li>Browse your last 10 predictions and metric submissions</li>
+            <li>Track score and confidence trends across reporting periods</li>
+            <li>Identify dips that may signal capacity or downtime risk</li>
+            <li>Document service delivery history for internal reviews</li>
+            <li>Prepare inputs for RISA planning and budget discussions</li>
+          </ul>
+        </div>
+      </div>
+      <div class="use-case-column">
+        <span class="role-badge role-admin">RISA Administrators</span>
+        <div class="feature-card">
+          <div class="feature-icon">🛠️</div>
+          <h3>Manage</h3>
+          <p>Maintain accountability across RISA teams using the platform.</p>
+          <ul class="capability-list">
+            <li>View all registered staff and their join dates</li>
+            <li>See how many metrics and predictions each unit has submitted</li>
+            <li>Remove inactive or duplicate staff accounts</li>
+            <li>Enforce role-based access — staff vs. administrator</li>
+            <li>Protect admin accounts from accidental deletion</li>
+          </ul>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚙️</div>
+          <h3>Configure</h3>
+          <p>Keep the system secure and ready for organization-wide use.</p>
+          <ul class="capability-list">
+            <li>Control oversight through dedicated admin login</li>
+            <li>Rely on hashed passwords and session-based authentication</li>
+            <li>Store all metrics and predictions centrally in MySQL</li>
+            <li>Export standardized Excel and PDF report formats</li>
+            <li>Scale access as more RISA units adopt the platform</li>
+          </ul>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <h3>Analyze</h3>
+          <p>Understand adoption and performance across the whole organization.</p>
+          <ul class="capability-list">
+            <li>Monitor total users, metrics submitted, and predictions made</li>
+            <li>Track organization-wide average performance score</li>
+            <li>Review the 10 most recent predictions from all staff</li>
+            <li>Compare activity levels between teams and departments</li>
+            <li>Spot low scores that may need intervention or support</li>
+          </ul>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✅</div>
+          <h3>Decide</h3>
+          <p>Turn platform data into leadership-ready decisions for RISA.</p>
+          <ul class="capability-list">
+            <li>Download full Excel reports for detailed analysis</li>
+            <li>Share PDF summaries with management and stakeholders</li>
+            <li>Plan ICT capacity for Irembo and e-government peaks</li>
+            <li>Allocate staff based on productivity and demand forecasts</li>
+            <li>Prioritize service improvements where efficiency lags</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="risa-scenarios">
+  <div class="container">
+    <h2 class="section-title">RISA in Practice</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🏛️</div>
+        <h3>Irembo Service Planning</h3>
+        <p>Staff log transaction volumes and costs; admins aggregate forecasts to plan desk staffing and peak-hour coverage.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💻</div>
+        <h3>E-Government Uptime</h3>
+        <p>Rising demand scores and falling confidence can flag when platforms need scaling before citizens are affected.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Quarterly Reporting</h3>
+        <p>Units submit metrics by month and year; leadership exports PDF reports for quarterly performance reviews.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>Efficiency Targets</h3>
+        <p>Performance scores help RISA set targets for outreach spend, citizen reach, and cost per digital transaction.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features features-alt">
+  <div class="container">
+    <h2 class="section-title">Why BizPredict AI?</h2>
     <div class="features-grid">
       <div class="feature-card">
         <div class="feature-icon">🤖</div>
         <h3>AI-Powered Predictions</h3>
-        <p>Gradient boosting models analyze your business metrics to forecast revenue and profit with confidence scores.</p>
+        <p>Gradient boosting models analyze operational metrics to forecast performance with confidence scores.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon">📈</div>
         <h3>Performance Scoring</h3>
-        <p>Get a clear 0–100 performance score that summarizes your business trajectory at a glance.</p>
+        <p>Get a clear 0–100 performance score that summarizes service trajectory at a glance.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon">🔒</div>
         <h3>Secure & Private</h3>
-        <p>Your data is stored securely in MySQL with role-based access control for admins and users.</p>
+        <p>Data is stored securely in MySQL with role-based access control for administrators and staff.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon">⚡</div>
         <h3>Instant Results</h3>
-        <p>Enter your metrics and receive predictions in seconds — no complex setup required.</p>
+        <p>Enter metrics and receive predictions in seconds — no complex setup required.</p>
       </div>
     </div>
   </div>

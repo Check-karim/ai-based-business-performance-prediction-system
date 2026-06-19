@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS business_metrics (
     employees INT NOT NULL,
     marketing_spend DECIMAL(15, 2) NOT NULL,
     customer_count INT NOT NULL,
+    service_unit VARCHAR(50) NOT NULL DEFAULT 'Irembo',
     month VARCHAR(20) NOT NULL,
     year INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -82,4 +83,5 @@ VALUES (
 -- Migration for existing databases (run if upgrading):
 -- ALTER TABLE users ADD COLUMN name VARCHAR(100) NOT NULL DEFAULT 'User' AFTER id;
 -- UPDATE users SET name = 'Administrator' WHERE username = 'admin';
+-- ALTER TABLE business_metrics ADD COLUMN service_unit VARCHAR(50) NOT NULL DEFAULT 'Irembo' AFTER customer_count;
 -- ------------------------------------------------------------

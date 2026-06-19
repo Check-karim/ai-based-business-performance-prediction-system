@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}About Us - BizPredict AI{% endblock %}
+{% block title %}About - BizPredict AI for RISA{% endblock %}
 
 {% block content %}
 <section class="about-hero">
   <div class="container">
-    <h1>About BizPredict AI</h1>
-    <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
-      Empowering businesses with intelligent performance forecasting
+    <h1>About BizPredict AI for RISA</h1>
+    <p style="color: var(--text-secondary); max-width: 640px; margin: 0 auto;">
+      Intelligent performance forecasting for Rwanda's digital public services
     </p>
   </div>
 </section>
@@ -14,31 +14,127 @@
 <div class="about-content">
   <h2>Our Mission</h2>
   <p>
-    BizPredict AI was built to help small and medium businesses make smarter decisions
-    by leveraging machine learning. We believe every business deserves access to
-    enterprise-grade predictive analytics without the complexity or cost.
+    BizPredict AI was built for the <strong>Rwanda Information Society Authority (RISA)</strong>
+    to support data-driven planning across digital government services. The platform helps teams
+    predict usage, measure productivity, and improve how citizens access services on platforms
+    like Irembo and other e-government systems.
   </p>
 
-  <h2>How It Works</h2>
-  <p>Our platform uses a gradient boosting regression model trained on business performance patterns. When you submit your metrics, the system:</p>
+  <h2>What RISA Can Achieve</h2>
   <ul>
-    <li>Analyzes revenue, expenses, workforce, marketing spend, and customer base</li>
+    <li><strong>Predict usage</strong> of digital services (Irembo, e-government platforms)</li>
+    <li><strong>Analyze staff productivity</strong> from operational and workforce metrics</li>
+    <li><strong>Forecast system demand</strong> or downtime risks before they affect citizens</li>
+    <li><strong>Improve service delivery efficiency</strong> through AI-backed performance insights</li>
+  </ul>
+
+  <h2>How It Works</h2>
+  <p>Our platform uses a gradient boosting regression model trained on performance patterns. When staff submit metrics, the system:</p>
+  <ul>
+    <li>Analyzes revenue, expenses, workforce, outreach spend, and citizen reach</li>
     <li>Calculates derived features like profit margin and revenue per employee</li>
     <li>Generates forecasts for next-period revenue and profit</li>
-    <li>Produces a performance score and confidence rating</li>
+    <li>Produces a performance score and confidence rating for planning decisions</li>
+  </ul>
+
+  <h2>What RISA Staff Can Do</h2>
+  <div class="about-roles">
+    <div class="about-role-block">
+      <h3>Input</h3>
+      <ul>
+        <li>Create a staff account and log in securely</li>
+        <li>Submit metrics for a specific month and year</li>
+        <li>Record service volume (revenue), operating costs, and workforce size</li>
+        <li>Log digital outreach spend and number of citizens served</li>
+        <li>Run AI predictions instantly from the dashboard</li>
+      </ul>
+    </div>
+    <div class="about-role-block">
+      <h3>View</h3>
+      <ul>
+        <li>See forecasted revenue, profit, and growth outlook</li>
+        <li>Check performance score and AI confidence percentage</li>
+        <li>Receive on-screen confirmation after each prediction</li>
+        <li>Compare submitted figures with model outputs</li>
+        <li>Understand productivity through derived efficiency signals</li>
+      </ul>
+    </div>
+    <div class="about-role-block">
+      <h3>Track</h3>
+      <ul>
+        <li>Review the last 10 predictions on your dashboard</li>
+        <li>Browse submitted metrics history by reporting period</li>
+        <li>Spot score and confidence changes over time</li>
+        <li>Flag periods that may indicate capacity strain</li>
+        <li>Build evidence for unit reviews and planning meetings</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>What RISA Administrators Can Do</h2>
+  <div class="about-roles">
+    <div class="about-role-block">
+      <h3>Manage</h3>
+      <ul>
+        <li>View all registered staff with email and join date</li>
+        <li>See metrics and prediction counts per user</li>
+        <li>Delete inactive staff accounts and their related data</li>
+        <li>Enforce separation between staff and admin roles</li>
+        <li>Keep the user base accurate for organization-wide reporting</li>
+      </ul>
+    </div>
+    <div class="about-role-block">
+      <h3>Configure</h3>
+      <ul>
+        <li>Access the system through a dedicated admin account</li>
+        <li>Rely on password hashing and session-based security</li>
+        <li>Centralize all RISA metrics in a shared MySQL database</li>
+        <li>Standardize exports via Excel and PDF report templates</li>
+        <li>Onboard new digital service units as they join the platform</li>
+      </ul>
+    </div>
+    <div class="about-role-block">
+      <h3>Analyze</h3>
+      <ul>
+        <li>Monitor total users, metrics, predictions, and avg. performance</li>
+        <li>Review the 10 most recent predictions across all staff</li>
+        <li>Compare adoption and activity between teams</li>
+        <li>Identify units with consistently low performance scores</li>
+        <li>Assess whether outreach spend aligns with citizen reach</li>
+      </ul>
+    </div>
+    <div class="about-role-block">
+      <h3>Decide</h3>
+      <ul>
+        <li>Download Excel reports for detailed spreadsheet analysis</li>
+        <li>Export PDF summaries for leadership briefings</li>
+        <li>Plan Irembo and e-government capacity ahead of demand peaks</li>
+        <li>Allocate ICT staff and budget based on forecasted load</li>
+        <li>Prioritize service improvements where efficiency scores lag</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>RISA Scenarios</h2>
+  <ul>
+    <li><strong>Irembo desks</strong> — forecast transaction volumes and staffing needs before busy periods</li>
+    <li><strong>E-government portals</strong> — detect rising load early to reduce downtime risk</li>
+    <li><strong>ICT operations</strong> — track operating costs against service output and citizen reach</li>
+    <li><strong>Quarterly reviews</strong> — export reports for management and stakeholder meetings</li>
+    <li><strong>Efficiency programs</strong> — use performance scores to set and measure improvement targets</li>
   </ul>
 
   <h2>Technology Stack</h2>
   <p>
     Built with Python (Flask), MySQL, and scikit-learn. The frontend features a modern,
-    responsive design optimized for clarity and ease of use.
+    responsive design optimized for clarity and ease of use across RISA teams.
   </p>
 
   <h2>Get Started</h2>
   <p>
-    <a href="{{ url_for('register') }}">Create a free account</a> to start predicting
-    your business performance today. Administrators can log in with predefined credentials
-    to manage users and monitor system-wide analytics.
+    <a href="{{ url_for('register') }}">Create an account</a> to start submitting metrics and
+    tracking predictions. Administrators can log in with predefined credentials to manage users,
+    analyze system-wide trends, and download reports for decision-making.
   </p>
 </div>
 {% endblock %}

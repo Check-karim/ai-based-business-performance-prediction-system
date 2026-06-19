@@ -1,45 +1,58 @@
 {% extends "base.html" %}
-{% block title %}Dashboard - BizPredict AI{% endblock %}
+{% block title %}Dashboard - BizPredict AI for RISA{% endblock %}
 
 {% block content %}
 <section class="dashboard">
   <div class="container">
     <div class="dashboard-header">
       <h1>Your Dashboard</h1>
-      <p>Submit business metrics and get AI-powered performance predictions</p>
+      <p>Input operational metrics, view AI forecasts, and track your prediction history</p>
     </div>
 
-    <div class="dashboard-grid">
+    <!-- INPUT -->
+    <div class="dashboard-section">
+      <div class="section-heading">
+        <span class="section-badge section-input">Input</span>
+        <h2>Submit metrics & generate prediction</h2>
+      </div>
       <div class="panel">
-        <h3>New Prediction</h3>
         <form method="POST" action="{{ url_for('predict') }}">
+          <div class="form-group">
+            <label for="service_unit">Service unit</label>
+            <select id="service_unit" name="service_unit" required>
+              <option value="">Select Irembo or e-gov unit</option>
+              <option value="Irembo">Irembo</option>
+              <option value="E-Government">E-Government</option>
+              <option value="Shared ICT">Shared ICT</option>
+            </select>
+          </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="revenue">Revenue ($)</label>
+              <label for="revenue">Service volume (RWF)</label>
               <input type="number" id="revenue" name="revenue" step="0.01" min="1" placeholder="150000" required>
             </div>
             <div class="form-group">
-              <label for="expenses">Expenses ($)</label>
+              <label for="expenses">Operating costs (RWF)</label>
               <input type="number" id="expenses" name="expenses" step="0.01" min="1" placeholder="95000" required>
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="employees">Employees</label>
+              <label for="employees">Workforce (staff)</label>
               <input type="number" id="employees" name="employees" min="1" placeholder="25" required>
             </div>
             <div class="form-group">
-              <label for="marketing_spend">Marketing Spend ($)</label>
+              <label for="marketing_spend">Digital outreach spend (RWF)</label>
               <input type="number" id="marketing_spend" name="marketing_spend" step="0.01" min="1" placeholder="12000" required>
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="customer_count">Customer Count</label>
+              <label for="customer_count">Citizens served</label>
               <input type="number" id="customer_count" name="customer_count" min="1" placeholder="500" required>
             </div>
             <div class="form-group">
-              <label for="month">Month</label>
+              <label for="month">Reporting month</label>
               <select id="month" name="month" required>
                 <option value="">Select month</option>
                 {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
@@ -49,83 +62,224 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="year">Year</label>
+            <label for="year">Reporting year</label>
             <input type="number" id="year" name="year" min="2020" max="2030" value="2026" required>
           </div>
-          <button type="submit" class="btn btn-primary">Generate Prediction</button>
+          <button type="submit" class="btn btn-primary">Generate AI Prediction</button>
         </form>
+      </div>
+    </div>
+
+    <!-- VIEW -->
+    <div class="dashboard-section">
+      <div class="section-heading">
+        <span class="section-badge section-view">View</span>
+        <h2>Latest forecast & unit health</h2>
+      </div>
+
+      {% if latest %}
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Predicted service volume</div>
+          <div class="value value-sm">{{ "{:,.0f}".format(latest.predicted_revenue) }} RWF</div>
+          <div class="stat-meta {% if latest.revenue_change_pct >= 0 %}delta-up{% else %}delta-down{% endif %}">
+            vs submitted: {{ "{:+}".format(latest.revenue_change_pct) }}%
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Predicted profit</div>
+          <div class="value value-sm">{{ "{:,.0f}".format(latest.predicted_profit) }} RWF</div>
+          <div class="stat-meta {% if latest.profit_change_pct >= 0 %}delta-up{% else %}delta-down{% endif %}">
+            vs current: {{ "{:+}".format(latest.profit_change_pct) }}%
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Performance score</div>
+          <div class="value value-sm">{{ latest.performance_score }}/100</div>
+          <div class="stat-meta">
+            {% if trend_direction == 'up' %}
+              <span class="trend-up">↑ {{ trend_delta }} since last</span>
+            {% elif trend_direction == 'down' %}
+              <span class="trend-down">↓ {{ trend_delta|abs }} since last</span>
+            {% else %}
+              <span class="trend-stable">→ Stable vs last</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="label">AI confidence</div>
+          <div class="value value-sm">{{ latest.confidence_score }}%</div>
+          <div class="stat-meta">{{ latest.service_unit }} — {{ latest.month }} {{ latest.year }}</div>
+        </div>
       </div>
 
       <div class="panel">
-        <h3>Prediction History</h3>
-        {% if predictions %}
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Revenue</th>
-                <th>Pred. Revenue</th>
-                <th>Pred. Profit</th>
-                <th>Score</th>
-                <th>Confidence</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for p in predictions %}
-              <tr>
-                <td>${{ "{:,.0f}".format(p.revenue) }}</td>
-                <td>${{ "{:,.0f}".format(p.predicted_revenue) }}</td>
-                <td>${{ "{:,.0f}".format(p.predicted_profit) }}</td>
-                <td>
-                  <span class="score-badge {% if p.performance_score >= 70 %}score-high{% elif p.performance_score >= 40 %}score-mid{% else %}score-low{% endif %}">
-                    {{ p.performance_score }}
-                  </span>
-                </td>
-                <td>{{ p.confidence_score }}%</td>
-                <td>{{ p.created_at.strftime('%Y-%m-%d') if p.created_at else '—' }}</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+        <div class="health-header">
+          <h3>Unit health — {{ latest.service_unit }}</h3>
+          <span class="health-badge {{ latest.health_class }}">{{ latest.health_label }}</span>
         </div>
-        {% else %}
-        <div class="empty-state">No predictions yet. Submit your first metrics above!</div>
-        {% endif %}
+        <div class="comparison-grid">
+          <div class="comparison-card">
+            <h4>Submitted vs predicted volume</h4>
+            <div class="comparison-row">
+              <span>Submitted</span>
+              <strong>{{ "{:,.0f}".format(latest.revenue) }} RWF</strong>
+            </div>
+            <div class="comparison-row">
+              <span>Predicted</span>
+              <strong>{{ "{:,.0f}".format(latest.predicted_revenue) }} RWF</strong>
+            </div>
+            <div class="comparison-row highlight">
+              <span>Change</span>
+              <strong class="{% if latest.revenue_change_pct >= 0 %}delta-up{% else %}delta-down{% endif %}">
+                {{ "{:+}".format(latest.revenue_change_pct) }}%
+              </strong>
+            </div>
+          </div>
+          <div class="comparison-card">
+            <h4>Current vs predicted profit</h4>
+            <div class="comparison-row">
+              <span>Current</span>
+              <strong>{{ "{:,.0f}".format(latest.current_profit) }} RWF</strong>
+            </div>
+            <div class="comparison-row">
+              <span>Predicted</span>
+              <strong>{{ "{:,.0f}".format(latest.predicted_profit) }} RWF</strong>
+            </div>
+            <div class="comparison-row highlight">
+              <span>Change</span>
+              <strong class="{% if latest.profit_change_pct >= 0 %}delta-up{% else %}delta-down{% endif %}">
+                {{ "{:+}".format(latest.profit_change_pct) }}%
+              </strong>
+            </div>
+          </div>
+          <div class="comparison-card">
+            <h4>Service delivery signals</h4>
+            <div class="comparison-row">
+              <span>Growth outlook</span>
+              <strong>{{ latest.growth_rate }}%</strong>
+            </div>
+            <div class="comparison-row">
+              <span>Workforce</span>
+              <strong>{{ latest.employees }} staff</strong>
+            </div>
+            <div class="comparison-row">
+              <span>Citizens served</span>
+              <strong>{{ latest.customer_count }}</strong>
+            </div>
+          </div>
+        </div>
       </div>
+      {% else %}
+      <div class="panel">
+        <div class="empty-state">No predictions yet. Use the Input section above to submit your first metrics.</div>
+      </div>
+      {% endif %}
     </div>
 
-    {% if metrics %}
-    <div class="panel" style="margin-top: 24px;">
-      <h3>Submitted Metrics</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Period</th>
-              <th>Revenue</th>
-              <th>Expenses</th>
-              <th>Employees</th>
-              <th>Marketing</th>
-              <th>Customers</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for m in metrics %}
-            <tr>
-              <td>{{ m.month }} {{ m.year }}</td>
-              <td>${{ "{:,.0f}".format(m.revenue) }}</td>
-              <td>${{ "{:,.0f}".format(m.expenses) }}</td>
-              <td>{{ m.employees }}</td>
-              <td>${{ "{:,.0f}".format(m.marketing_spend) }}</td>
-              <td>{{ m.customer_count }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+    <!-- TRACK -->
+    <div class="dashboard-section">
+      <div class="section-heading">
+        <span class="section-badge section-track">Track</span>
+        <h2>History & trends</h2>
+      </div>
+
+      {% if track_alerts %}
+      <div class="track-alerts">
+        {% for alert in track_alerts %}
+        <div class="track-alert track-alert-{{ alert.level }}">
+          <strong>{{ alert.title }}</strong>
+          <span>{{ alert.message }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="dashboard-grid">
+        <div class="panel">
+          <h3>Prediction history (last 10)</h3>
+          {% if predictions %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Unit</th>
+                  <th>Submitted</th>
+                  <th>Predicted</th>
+                  <th>Profit</th>
+                  <th>Score</th>
+                  <th>Conf.</th>
+                  <th>Health</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in predictions %}
+                <tr>
+                  <td>{{ p.month[:3] }} {{ p.year }}</td>
+                  <td>{{ p.service_unit }}</td>
+                  <td>{{ "{:,.0f}".format(p.revenue) }}</td>
+                  <td>
+                    {{ "{:,.0f}".format(p.predicted_revenue) }}
+                    <span class="delta-inline {% if p.revenue_change_pct >= 0 %}delta-up{% else %}delta-down{% endif %}">
+                      ({{ "{:+}".format(p.revenue_change_pct) }}%)
+                    </span>
+                  </td>
+                  <td>{{ "{:,.0f}".format(p.predicted_profit) }}</td>
+                  <td>
+                    <span class="score-badge {% if p.performance_score >= 70 %}score-high{% elif p.performance_score >= 40 %}score-mid{% else %}score-low{% endif %}">
+                      {{ p.performance_score }}
+                    </span>
+                  </td>
+                  <td>{{ p.confidence_score }}%</td>
+                  <td><span class="health-badge health-badge-sm {{ p.health_class }}">{{ p.health_label }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state">No predictions yet.</div>
+          {% endif %}
+        </div>
+
+        <div class="panel">
+          <h3>Submitted metrics (last 10)</h3>
+          {% if metrics %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Unit</th>
+                  <th>Volume</th>
+                  <th>Costs</th>
+                  <th>Staff</th>
+                  <th>Outreach</th>
+                  <th>Citizens</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m in metrics %}
+                <tr>
+                  <td>{{ m.month[:3] }} {{ m.year }}</td>
+                  <td>{{ m.service_unit or '—' }}</td>
+                  <td>{{ "{:,.0f}".format(m.revenue) }}</td>
+                  <td>{{ "{:,.0f}".format(m.expenses) }}</td>
+                  <td>{{ m.employees }}</td>
+                  <td>{{ "{:,.0f}".format(m.marketing_spend) }}</td>
+                  <td>{{ m.customer_count }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state">No metrics submitted yet.</div>
+          {% endif %}
+        </div>
       </div>
     </div>
-    {% endif %}
   </div>
 </section>
 {% endblock %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Admin Dashboard - BizPredict AI{% endblock %}
+{% block title %}Admin Dashboard - BizPredict AI for RISA{% endblock %}
 
 {% block content %}
 <section class="dashboard">
@@ -8,7 +8,7 @@
       <div class="dashboard-header-row">
         <div>
           <h1>Admin Dashboard</h1>
-          <p>System overview and user management</p>
+          <p>Manage staff, analyze system trends, and decide from organization-wide reports</p>
         </div>
         <div class="report-actions">
           <a href="{{ url_for('download_report_excel') }}" class="btn btn-outline btn-sm">Download Excel</a>
@@ -17,28 +17,13 @@
       </div>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="label">Total Users</div>
-        <div class="value">{{ stats.total_users }}</div>
+    <!-- MANAGE -->
+    <div class="dashboard-section">
+      <div class="section-heading">
+        <span class="section-badge section-input">Manage</span>
+        <h2>RISA staff accounts</h2>
       </div>
-      <div class="stat-card">
-        <div class="label">Metrics Submitted</div>
-        <div class="value">{{ stats.total_metrics }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="label">Predictions Made</div>
-        <div class="value">{{ stats.total_predictions }}</div>
-      </div>
-      <div class="stat-card">
-        <div class="label">Avg Performance</div>
-        <div class="value">{{ "%.1f"|format(stats.avg_performance) }}</div>
-      </div>
-    </div>
-
-    <div class="dashboard-grid">
       <div class="panel">
-        <h3>Registered Users</h3>
         {% if users %}
         <div class="table-wrap">
           <table>
@@ -47,9 +32,11 @@
                 <th>Name</th>
                 <th>Username</th>
                 <th>Email</th>
+                <th>Joined</th>
                 <th>Metrics</th>
                 <th>Predictions</th>
-                <th>Joined</th>
+                <th>Avg. score</th>
+                <th>Activity</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -59,13 +46,27 @@
                 <td>{{ user.name }}</td>
                 <td>{{ user.username }}</td>
                 <td>{{ user.email }}</td>
+                <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '—' }}</td>
                 <td>{{ user.metrics_count }}</td>
                 <td>{{ user.predictions_count }}</td>
-                <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '—' }}</td>
                 <td>
-                  <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display:inline;" onsubmit="return confirm('Delete this user?');">
+                  {% if user.avg_score is not none %}
+                  <span class="score-badge {% if user.avg_score >= 70 %}score-high{% elif user.avg_score >= 40 %}score-mid{% else %}score-low{% endif %}">
+                    {{ user.avg_score }}
+                  </span>
+                  {% else %}—{% endif %}
+                </td>
+                <td><span class="activity-badge {{ user.activity_class }}">{{ user.activity_label }}</span></td>
+                <td>
+                  {% if user.activity_label == 'Inactive' %}
+                  <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display:inline;" onsubmit="return confirm('Remove inactive account {{ user.username }} and all related data?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                  </form>
+                  {% else %}
+                  <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display:inline;" onsubmit="return confirm('Delete {{ user.username }} and all related data?');">
                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                   </form>
+                  {% endif %}
                 </td>
               </tr>
               {% endfor %}
@@ -73,35 +74,206 @@
           </table>
         </div>
         {% else %}
-        <div class="empty-state">No registered users yet.</div>
+        <div class="empty-state">No registered staff yet.</div>
         {% endif %}
       </div>
+    </div>
 
-      <div class="panel">
-        <h3>Recent Predictions</h3>
+    <!-- CONFIGURE -->
+    <div class="dashboard-section">
+      <div class="section-heading">
+        <span class="section-badge section-view">Configure</span>
+        <h2>System oversight & centralized storage</h2>
+      </div>
+
+      <div class="comparison-grid config-grid">
+        <div class="comparison-card">
+          <h4>Access control</h4>
+          <div class="comparison-row"><span>Admin role</span><strong>Active</strong></div>
+          <div class="comparison-row"><span>Staff role</span><strong>Dashboard only</strong></div>
+          <div class="comparison-row"><span>Authentication</span><strong>Session + hashed passwords</strong></div>
+        </div>
+        <div class="comparison-card">
+          <h4>Centralized storage</h4>
+          <div class="comparison-row"><span>Database</span><strong>{{ db_name }}</strong></div>
+          <div class="comparison-row"><span>Tables</span><strong>users, business_metrics, predictions</strong></div>
+          <div class="comparison-row"><span>Total submissions</span><strong>{{ stats.total_metrics }}</strong></div>
+        </div>
+        <div class="comparison-card">
+          <h4>Export formats</h4>
+          <div class="comparison-row"><span>Excel</span><strong>.xlsx — full system data</strong></div>
+          <div class="comparison-row"><span>PDF</span><strong>Leadership summary</strong></div>
+          <div class="comparison-row"><span>Scope</span><strong>All staff & predictions</strong></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top: 20px;">
+        <h3>All unit submissions (last 15)</h3>
+        {% if all_submissions %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff</th>
+                <th>Period</th>
+                <th>Service unit</th>
+                <th>Volume (RWF)</th>
+                <th>Costs (RWF)</th>
+                <th>Staff count</th>
+                <th>Citizens</th>
+                <th>Submitted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in all_submissions %}
+              <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.month[:3] }} {{ s.year }}</td>
+                <td>{{ s.service_unit or '—' }}</td>
+                <td>{{ "{:,.0f}".format(s.revenue) }}</td>
+                <td>{{ "{:,.0f}".format(s.expenses) }}</td>
+                <td>{{ s.employees }}</td>
+                <td>{{ s.customer_count }}</td>
+                <td>{{ s.created_at.strftime('%Y-%m-%d') if s.created_at else '—' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">No unit submissions stored yet.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ANALYZE -->
+    <div class="dashboard-section">
+      <div class="section-heading">
+        <span class="section-badge section-track">Analyze</span>
+        <h2>Organization-wide KPIs & adoption</h2>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Registered staff</div>
+          <div class="value value-sm">{{ stats.total_users }}</div>
+          <div class="stat-meta">{{ stats.active_users }} active · {{ stats.inactive_users }} inactive</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Metrics submitted</div>
+          <div class="value value-sm">{{ stats.total_metrics }}</div>
+          <div class="stat-meta">Across all RISA units</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Predictions made</div>
+          <div class="value value-sm">{{ stats.total_predictions }}</div>
+          <div class="stat-meta">AI forecasts generated</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Avg. performance</div>
+          <div class="value value-sm">{{ "%.1f"|format(stats.avg_performance) }}</div>
+          <div class="stat-meta">Organization-wide score</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="panel">
+          <h3>Adoption & activity levels</h3>
+          {% if users %}
+          <div class="adoption-list">
+            {% for user in users %}
+            <div class="adoption-row">
+              <div class="adoption-meta">
+                <strong>{{ user.name }}</strong>
+                <span>{{ user.metrics_count }} metrics · {{ user.predictions_count }} predictions</span>
+              </div>
+              <div class="adoption-bar-wrap">
+                <div class="adoption-bar" style="width: {{ user.activity_pct }}%;"></div>
+              </div>
+              <span class="activity-badge activity-badge-sm {{ user.activity_class }}">{{ user.activity_label }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">No staff to compare.</div>
+          {% endif %}
+        </div>
+
+        <div class="panel">
+          <h3>Service unit breakdown</h3>
+          {% if service_units %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Unit</th>
+                  <th>Submissions</th>
+                  <th>Predictions</th>
+                  <th>Avg. score</th>
+                  <th>Health</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for unit in service_units %}
+                <tr>
+                  <td>{{ unit.service_unit }}</td>
+                  <td>{{ unit.submissions }}</td>
+                  <td>{{ unit.predictions }}</td>
+                  <td>{{ "%.1f"|format(unit.avg_score) if unit.predictions else '—' }}</td>
+                  <td>
+                    {% if unit.predictions %}
+                    {% set score = unit.avg_score %}
+                    <span class="health-badge health-badge-sm {% if score >= 70 %}health-good{% elif score >= 40 %}health-mid{% else %}health-low{% endif %}">
+                      {% if score >= 70 %}Healthy{% elif score >= 40 %}At Risk{% else %}Critical{% endif %}
+                    </span>
+                    {% else %}—{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state">No service unit data yet.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top: 24px;">
+        <h3>Recent predictions — all teams (last 15)</h3>
         {% if recent_predictions %}
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>User</th>
-                <th>Revenue</th>
-                <th>Profit</th>
+                <th>Staff</th>
+                <th>Period</th>
+                <th>Unit</th>
+                <th>Pred. volume</th>
+                <th>Pred. profit</th>
                 <th>Score</th>
+                <th>Conf.</th>
+                <th>Growth</th>
+                <th>Health</th>
                 <th>Date</th>
               </tr>
             </thead>
             <tbody>
               {% for p in recent_predictions %}
               <tr>
-                <td>{{ p.username }}</td>
-                <td>${{ "{:,.0f}".format(p.predicted_revenue) }}</td>
-                <td>${{ "{:,.0f}".format(p.predicted_profit) }}</td>
+                <td>{{ p.name }}</td>
+                <td>{{ p.month[:3] }} {{ p.year }}</td>
+                <td>{{ p.service_unit }}</td>
+                <td>{{ "{:,.0f}".format(p.predicted_revenue) }}</td>
+                <td>{{ "{:,.0f}".format(p.predicted_profit) }}</td>
                 <td>
                   <span class="score-badge {% if p.performance_score >= 70 %}score-high{% elif p.performance_score >= 40 %}score-mid{% else %}score-low{% endif %}">
                     {{ p.performance_score }}
                   </span>
                 </td>
+                <td>{{ p.confidence_score }}%</td>
+                <td>{{ p.growth_rate }}%</td>
+                <td><span class="health-badge health-badge-sm {{ p.health_class }}">{{ p.health_label }}</span></td>
                 <td>{{ p.created_at.strftime('%Y-%m-%d') if p.created_at else '—' }}</td>
               </tr>
               {% endfor %}
@@ -111,6 +283,90 @@
         {% else %}
         <div class="empty-state">No predictions yet.</div>
         {% endif %}
+      </div>
+    </div>
+
+    <!-- DECIDE -->
+    <div class="dashboard-section">
+      <div class="section-heading">
+        <span class="section-badge section-decide">Decide</span>
+        <h2>Leadership actions & capacity planning</h2>
+      </div>
+
+      {% if capacity_alerts %}
+      <div class="track-alerts">
+        {% for alert in capacity_alerts %}
+        <div class="track-alert track-alert-{{ alert.level }}">
+          <strong>{{ alert.title }}</strong>
+          <span>{{ alert.message }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="dashboard-grid">
+        <div class="panel">
+          <h3>Prioritize low-efficiency units</h3>
+          {% if low_performers %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Staff</th>
+                  <th>Avg. score</th>
+                  <th>Predictions</th>
+                  <th>Activity</th>
+                  <th>Priority</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in low_performers %}
+                <tr>
+                  <td>{{ p.name }} <span class="text-muted">@{{ p.username }}</span></td>
+                  <td>
+                    <span class="score-badge {% if p.avg_score >= 40 %}score-mid{% else %}score-low{% endif %}">
+                      {{ p.avg_score }}
+                    </span>
+                  </td>
+                  <td>{{ p.predictions_count }}</td>
+                  <td>{{ p.activity_label }}</td>
+                  <td>
+                    <span class="health-badge health-badge-sm {{ p.health_class }}">
+                      {% if p.avg_score < 40 %}Urgent{% else %}Review{% endif %}
+                    </span>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state">No below-target units — all staff averaging 70+ or no predictions yet.</div>
+          {% endif %}
+        </div>
+
+        <div class="panel">
+          <h3>ICT capacity planning signals</h3>
+          {% if capacity_signals %}
+          <div class="capacity-signals">
+            {% for signal in capacity_signals %}
+            <div class="capacity-signal">
+              <div class="capacity-signal-head">
+                <strong>{{ signal.service_unit }}</strong>
+                <span>{{ signal.name }} — {{ signal.period }}</span>
+              </div>
+              <div class="capacity-signal-body">
+                {% for tag in signal.tags %}
+                <span class="signal-tag {{ tag.class }}">{{ tag.label }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">No immediate capacity risks detected in recent forecasts.</div>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>

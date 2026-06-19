@@ -3,7 +3,9 @@ description: BizPredict AI project conventions and development guidelines
 alwaysApply: true
 ---
 
-# BizPredict AI — Project Rules
+# BizPredict AI — RISA Project Rules
+
+RISA = Rwanda Information Society Authority. The system forecasts digital service performance (Irembo, e-government), staff productivity, and system demand.
 
 ## Stack
 

@@ -15,7 +15,20 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from config import Config
 from models.predictor import BusinessPerformancePredictor
 from utils import db
+from utils.admin_insights import (
+    build_capacity_alerts,
+    build_capacity_signals,
+    build_low_performers,
+    enrich_admin_prediction,
+    enrich_staff_users,
+)
 from utils.reports import generate_excel_report, generate_pdf_report
+from utils.user_insights import (
+    build_track_alerts,
+    enrich_prediction,
+    score_trend,
+    validate_service_unit,
+)
 from utils.validators import validate_name, validate_username
 
 app = Flask(__name__)
@@ -140,14 +153,21 @@ def admin_dashboard():
             (SELECT COUNT(*) FROM users WHERE role = 'user') AS total_users,
             (SELECT COUNT(*) FROM business_metrics) AS total_metrics,
             (SELECT COUNT(*) FROM predictions) AS total_predictions,
-            (SELECT COALESCE(AVG(performance_score), 0) FROM predictions) AS avg_performance
+            (SELECT COALESCE(AVG(performance_score), 0) FROM predictions) AS avg_performance,
+            (SELECT COUNT(*) FROM users u WHERE u.role = 'user'
+                AND NOT EXISTS (SELECT 1 FROM business_metrics bm WHERE bm.user_id = u.id)
+            ) AS inactive_users,
+            (SELECT COUNT(*) FROM users u WHERE u.role = 'user'
+                AND EXISTS (SELECT 1 FROM business_metrics bm WHERE bm.user_id = u.id)
+            ) AS active_users
         """
     )
-    users = db.fetch_all(
+    raw_users = db.fetch_all(
         """
         SELECT u.id, u.name, u.username, u.email, u.created_at,
                COUNT(DISTINCT bm.id) AS metrics_count,
-               COUNT(DISTINCT p.id) AS predictions_count
+               COUNT(DISTINCT p.id) AS predictions_count,
+               COALESCE(AVG(p.performance_score), 0) AS avg_score
         FROM users u
         LEFT JOIN business_metrics bm ON bm.user_id = u.id
         LEFT JOIN predictions p ON p.user_id = u.id
@@ -156,20 +176,62 @@ def admin_dashboard():
         ORDER BY u.created_at DESC
         """
     )
-    recent_predictions = db.fetch_all(
+    users = enrich_staff_users(raw_users)
+    low_performers = build_low_performers(users)
+
+    raw_recent_predictions = db.fetch_all(
         """
-        SELECT p.*, u.username
+        SELECT p.*, u.name, u.username, bm.service_unit, bm.month, bm.year, bm.revenue
         FROM predictions p
         JOIN users u ON u.id = p.user_id
+        JOIN business_metrics bm ON bm.id = p.metric_id
         ORDER BY p.created_at DESC
-        LIMIT 10
+        LIMIT 15
         """
     )
+    recent_predictions = [enrich_admin_prediction(p) for p in raw_recent_predictions]
+
+    all_submissions = db.fetch_all(
+        """
+        SELECT bm.month, bm.year, bm.service_unit, bm.revenue, bm.expenses,
+               bm.employees, bm.customer_count, bm.created_at,
+               u.name, u.username
+        FROM business_metrics bm
+        JOIN users u ON u.id = bm.user_id
+        ORDER BY bm.created_at DESC
+        LIMIT 15
+        """
+    )
+
+    service_units = db.fetch_all(
+        """
+        SELECT bm.service_unit,
+               COUNT(DISTINCT bm.id) AS submissions,
+               COUNT(DISTINCT p.id) AS predictions,
+               COALESCE(AVG(p.performance_score), 0) AS avg_score
+        FROM business_metrics bm
+        LEFT JOIN predictions p ON p.metric_id = bm.id
+        GROUP BY bm.service_unit
+        ORDER BY submissions DESC
+        """
+    )
+
+    capacity_alerts = build_capacity_alerts(
+        stats, service_units, low_performers, recent_predictions
+    )
+    capacity_signals = build_capacity_signals(recent_predictions)
+
     return render_template(
         "admin_dashboard.html",
         stats=stats,
         users=users,
         recent_predictions=recent_predictions,
+        all_submissions=all_submissions,
+        service_units=service_units,
+        low_performers=low_performers,
+        capacity_alerts=capacity_alerts,
+        capacity_signals=capacity_signals,
+        db_name=app.config["DB_NAME"],
     )
 
 
@@ -223,9 +285,10 @@ def user_dashboard():
         """,
         (session["user_id"],),
     )
-    predictions = db.fetch_all(
+    raw_predictions = db.fetch_all(
         """
-        SELECT p.*, bm.revenue, bm.expenses
+        SELECT p.*, bm.revenue, bm.expenses, bm.month, bm.year, bm.service_unit,
+               bm.employees, bm.marketing_spend, bm.customer_count
         FROM predictions p
         JOIN business_metrics bm ON bm.id = p.metric_id
         WHERE p.user_id = %s
@@ -234,8 +297,19 @@ def user_dashboard():
         """,
         (session["user_id"],),
     )
+    predictions = [enrich_prediction(dict(p)) for p in raw_predictions]
+    latest = predictions[0] if predictions else None
+    trend_delta, trend_direction = score_trend(predictions)
+    track_alerts = build_track_alerts(predictions)
+
     return render_template(
-        "user_dashboard.html", metrics=metrics, predictions=predictions
+        "user_dashboard.html",
+        metrics=metrics,
+        predictions=predictions,
+        latest=latest,
+        trend_delta=trend_delta,
+        trend_direction=trend_direction,
+        track_alerts=track_alerts,
     )
 
 
@@ -250,6 +324,13 @@ def predict():
         customer_count = int(request.form.get("customer_count", 0))
         month = request.form.get("month", "")
         year = int(request.form.get("year", 0))
+        service_unit, unit_error = validate_service_unit(
+            request.form.get("service_unit", "")
+        )
+
+        if unit_error:
+            flash(unit_error, "danger")
+            return redirect(url_for("user_dashboard"))
 
         if any(v <= 0 for v in [revenue, expenses, employees, marketing_spend, customer_count, year]):
             flash("All values must be greater than zero.", "danger")
@@ -258,8 +339,8 @@ def predict():
         metric_id = db.execute(
             """
             INSERT INTO business_metrics
-            (user_id, revenue, expenses, employees, marketing_spend, customer_count, month, year)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            (user_id, revenue, expenses, employees, marketing_spend, customer_count, service_unit, month, year)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 session["user_id"],
@@ -268,6 +349,7 @@ def predict():
                 employees,
                 marketing_spend,
                 customer_count,
+                service_unit,
                 month,
                 year,
             ),
@@ -295,7 +377,8 @@ def predict():
         )
 
         flash(
-            f"Prediction complete! Performance score: {result['performance_score']}/100",
+            f"Prediction complete for {service_unit} ({month} {year})! "
+            f"Score: {result['performance_score']}/100 — Confidence: {result['confidence_score']}%",
             "success",
         )
     except (ValueError, TypeError):

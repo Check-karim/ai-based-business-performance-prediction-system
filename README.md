@@ -1,15 +1,22 @@
-# BizPredict AI — Business Performance Prediction System
+# BizPredict AI — RISA Performance Prediction System
 
-An AI-driven web application that forecasts business revenue, profit, and performance scores using machine learning. Built with **Python (Flask)**, **MySQL**, and **scikit-learn**.
+An AI-driven web application built for the **Rwanda Information Society Authority (RISA)** to forecast digital service performance, staff productivity, and system demand using machine learning. Built with **Python (Flask)**, **MySQL**, and **scikit-learn**.
+
+## RISA Strategic Goals
+
+- **Predict usage** of digital services (Irembo, e-government platforms)
+- **Analyze staff productivity** across teams and reporting periods
+- **Forecast system demand** or downtime risks before they impact citizens
+- **Improve service delivery efficiency** with data-driven planning
 
 ## Features
 
-- **Homepage** — Modern landing page with product overview
-- **About Us** — Mission, technology, and how the AI works
+- **Homepage** — RISA-focused overview with role-based use cases
+- **About Us** — Mission, technology, and how the AI supports public digital services
 - **Login & Register** — Secure authentication with hashed passwords
-- **User Dashboard** — Submit business metrics and receive AI predictions
-- **Admin Dashboard** — View system stats, manage users, monitor predictions
-- **AI Engine** — Gradient boosting models for revenue/profit forecasting
+- **User Dashboard** — Input metrics, view forecasts, and track prediction history
+- **Admin Dashboard** — Manage users, analyze system trends, configure oversight, and decide from reports
+- **AI Engine** — Gradient boosting models for revenue/profit and performance forecasting
 
 ## Tech Stack
 
@@ -100,20 +107,61 @@ Open your browser at **http://localhost:5000**
 
 ## Usage
 
-### For Users
+### For RISA Staff (Normal Users)
 
-1. Register a new account from the homepage
-2. Log in and go to **Dashboard**
-3. Enter business metrics (revenue, expenses, employees, marketing spend, customers)
-4. Click **Generate Prediction** to receive AI forecasts
+| Use Case | What you can do in the system |
+|----------|-------------------------------|
+| **Input** | Register and log in; submit monthly/yearly metrics (service volume, costs, workforce, outreach spend, citizens served); generate AI predictions |
+| **View** | See forecasted revenue, profit, performance score (0–100), and confidence %; compare submitted vs. predicted values |
+| **Track** | Browse last 10 predictions and metric submissions; monitor score/confidence trends; document delivery history for reviews |
 
-### For Admins
+**Additional staff capabilities:**
+
+- Secure account registration with validated name and username
+- Password-protected login and logout
+- Period-based reporting (select month and year per submission)
+- Instant flash feedback after each prediction run
+- Personal dashboard scoped to your own data only
+- History tables for predictions and submitted metrics
+- Productivity context via workforce and service volume inputs
+- Early warning when scores drop — useful for capacity planning
+
+**Typical RISA tasks:**
+
+1. Log Irembo or e-government service volumes for the reporting period
+2. Enter operating costs, team size, and outreach spend
+3. Record citizen transactions or users served
+4. Click **Generate Prediction** for AI forecasts
+5. Review history before unit meetings or quarterly reviews
+
+### For RISA Administrators
+
+| Use Case | What you can do in the system |
+|----------|-------------------------------|
+| **Manage** | View all staff accounts; see per-user metrics and prediction counts; delete inactive users; enforce role-based access |
+| **Configure** | Admin-only dashboard; secure hashed credentials; centralized MySQL storage; standardized Excel/PDF exports |
+| **Analyze** | Organization-wide KPIs (users, metrics, predictions, avg. performance); recent predictions feed; cross-team activity comparison |
+| **Decide** | Download Excel/PDF reports; plan ICT capacity; allocate staff and budget; prioritize low-performing units |
+
+**Additional admin capabilities:**
+
+- Four live stat cards: total users, metrics submitted, predictions made, average performance
+- Registered users table with email, join date, and activity counts
+- Recent predictions table across all staff (last 10)
+- One-click **Download Excel** for full spreadsheet analysis
+- One-click **Download PDF** for leadership summaries
+- Safe user deletion (cascades related metrics and predictions)
+- Protection against deleting admin accounts
+- Redirect and permission checks if a staff user tries to access admin pages
+
+**Typical RISA leadership tasks:**
 
 1. Log in with admin credentials
-2. View system-wide statistics
-3. Manage registered users
-4. Monitor recent predictions across all users
-5. Download full system reports as **Excel** or **PDF** from the admin dashboard
+2. Review adoption — how many units are submitting data
+3. Check organization-wide average performance score
+4. Identify teams with low scores or low submission activity
+5. Export Excel or PDF reports for planning and stakeholder meetings
+6. Remove duplicate or inactive accounts to keep data clean
 
 ## Project Structure
 
